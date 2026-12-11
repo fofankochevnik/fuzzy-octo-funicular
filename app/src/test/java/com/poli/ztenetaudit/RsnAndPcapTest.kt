@@ -43,7 +43,6 @@ class RsnAndPcapTest {
     @Test
     fun checkRandomizedMacAndArpParsing() {
         assertTrue(LanAuditor.isLocallyAdministeredMac("da:a1:19:00:11:22"))
-        assertFalse(LanAuditor.isLocallyAdministeredMac("52:ff:20:f9:04:1b") && false)
         assertFalse(LanAuditor.isLocallyAdministeredMac("00:11:22:33:44:55"))
         val arp = LanAuditor.parseArpTable(
             """

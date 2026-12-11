@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,7 +32,6 @@ jobs:
             NDK_DIR="$(ls -d "$SDK_ROOT"/ndk/* 2>/dev/null | sort -V | tail -n 1 || true)"
           fi
           if [ -z "$NDK_DIR" ] || [ ! -d "$NDK_DIR" ]; then
-            echo "Installing Android NDK via sdkmanager"
             yes | sdkmanager --licenses >/dev/null || true
             sdkmanager "ndk;26.3.11579264"
             NDK_DIR="$ANDROID_HOME/ndk/26.3.11579264"
@@ -53,3 +55,13 @@ jobs:
           name: ZteNetAudit-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish debug APK to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-debug >/dev/null 2>&1; then
+            gh release upload latest-debug app/build/outputs/apk/debug/app-debug.apk --clobber
+          else
+            gh release create latest-debug app/build/outputs/apk/debug/app-debug.apk --title "ZTE NetAudit Debug" --notes "Automated CI debug APK"
+          fi
