@@ -215,15 +215,19 @@ class AuditViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshDriverStatus() {
         viewModelScope.launch {
             _ui.update { it.copy(driverLoading = true) }
+            val prevCam = _ui.value.driverStatus.camEnabled
             val st = DriverController.readStatus(_ui.value.helperPath)
-            _ui.update { it.copy(driverLoading = false, driverStatus = st) }
+            _ui.update { it.copy(driverLoading = false, driverStatus = st.copy(camEnabled = st.camEnabled ?: prevCam)) }
         }
     }
 
     fun toggleCam(enable: Boolean) {
         viewModelScope.launch {
             val res = DriverController.setCamMode(enable)
-            appendDriverLog("setCAM=${if (enable) 1 else 0}", res.stdout.ifBlank { res.stderr })
+            if (res.exitCode == 0) {
+                _ui.update { it.copy(driverStatus = it.driverStatus.copy(camEnabled = enable)) }
+            }
+            appendDriverLog("setCAM=${if (enable) 1 else 0}", res.stdout.ifBlank { if (res.exitCode == 0) "OK" else res.stderr })
             refreshDriverStatus()
         }
     }

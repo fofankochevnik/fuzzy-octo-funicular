@@ -18,12 +18,16 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.poli.ztenetaudit.MainUiState
 import com.poli.ztenetaudit.ui.theme.MonoStyle
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun DriverScreen(
     state: MainUiState,
@@ -90,17 +94,21 @@ fun DriverScreen(
                     Text("Режим радиочипа и tx/rx тесты", style = MaterialTheme.typography.titleMedium)
 
                     Text("Питание радио (setCAM)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        SegmentedButton(
                             selected = ds.camEnabled == true,
                             onClick = { onToggleCam(true) },
-                            label = { Text("CAM=1 (без сна)") }
-                        )
-                        FilterChip(
+                            shape = SegmentedButtonDefaults.itemShape(0, 2)
+                        ) {
+                            Text("CAM=1 (без сна)", maxLines = 1)
+                        }
+                        SegmentedButton(
                             selected = ds.camEnabled == false,
                             onClick = { onToggleCam(false) },
-                            label = { Text("CAM=0 (PowerSave)") }
-                        )
+                            shape = SegmentedButtonDefaults.itemShape(1, 2)
+                        ) {
+                            Text("CAM=0 (PowerSave)", maxLines = 1)
+                        }
                     }
 
                     Text("Регион (COUNTRY / iw reg)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
